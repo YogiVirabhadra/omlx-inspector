@@ -107,6 +107,7 @@ def generate() -> str:
             'PRODUCT_BUNDLE_IDENTIFIER = io.github.yogivirabhadra.omlx-inspector; INFOPLIST_FILE = Resources/Info.plist; '
             'CODE_SIGN_IDENTITY = "-"; CODE_SIGN_STYLE = Manual; ENABLE_HARDENED_RUNTIME = YES; '
             f'SWIFT_OPTIMIZATION_LEVEL = "{optimization}"; SWIFT_STRICT_CONCURRENCY = complete; '
+            'SWIFT_STRICT_MEMORY_SAFETY = YES; SWIFT_TREAT_WARNINGS_AS_ERRORS = YES; '
             f'COMBINE_HIDPI_IMAGES = YES; }}; name = {name};')
 
     return ('// !$*UTF8*$!\n{ archiveVersion = 1; classes = {}; objectVersion = 56; objects = {\n'

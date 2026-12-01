@@ -12,11 +12,12 @@ struct NativeText: NSViewRepresentable {
     }
     func makeCoordinator() -> Coordinator { Coordinator() }
     func makeNSView(context: Context) -> NSScrollView {
-        let scroll = NSScrollView()
-        scroll.hasVerticalScroller = true
+        // AppKit's own wrapping setup: its text container already tracks the view's width. Setting
+        // that here would go through `textContainer`, which AppKit declares `unowned(unsafe)`.
+        let scroll = NSTextView.scrollableTextView()
         scroll.autohidesScrollers = true
         scroll.drawsBackground = true
-        let view = NSTextView()
+        let view = scroll.documentView as! NSTextView
         view.isEditable = false
         view.isSelectable = true
         view.isRichText = false
@@ -25,14 +26,11 @@ struct NativeText: NSViewRepresentable {
         view.isVerticallyResizable = true
         view.isHorizontallyResizable = false
         view.autoresizingMask = [.width]
-        view.textContainer?.widthTracksTextView = true
-        view.textContainer?.containerSize = NSSize(width: 0, height: CGFloat.greatestFiniteMagnitude)
         view.minSize = .zero
         view.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         view.usesFindBar = true
         view.isAutomaticLinkDetectionEnabled = false
         view.setAccessibilityLabel("Event evidence text")
-        scroll.documentView = view
         return scroll
     }
     func updateNSView(_ scroll: NSScrollView, context: Context) {

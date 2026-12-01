@@ -15,11 +15,11 @@ public struct TurnMetrics: Sendable {
         guard let elapsedSeconds else { return "Unavailable" }
         // Round before splitting to avoid values such as 1m 60.0s.
         let tenths = (elapsedSeconds * 10).rounded()
-        if tenths < 600 { return String(format: "%.1f s", tenths / 10) }
+        if tenths < 600 { return "\((tenths / 10).fixed(places: 1)) s" }
         let minutes = Int(tenths / 600)
-        let seconds = tenths.truncatingRemainder(dividingBy: 600) / 10
-        if minutes < 60 { return String(format: "%dm %.1fs", minutes, seconds) }
-        return String(format: "%dh %dm %.1fs", minutes / 60, minutes % 60, seconds)
+        let seconds = (tenths.truncatingRemainder(dividingBy: 600) / 10).fixed(places: 1)
+        if minutes < 60 { return "\(minutes)m \(seconds)s" }
+        return "\(minutes / 60)h \(minutes % 60)m \(seconds)s"
     }
     public var contextHelp: String {
         "Largest oMLX-reported prompt-token count across this turn's inference requests, including retained history and tool definitions. Does not include newly generated tokens or represent the model's context limit. Request associations are inferred."

@@ -42,6 +42,16 @@ final class CoreBoundaryTests: XCTestCase {
         }
     }
 
+    func testFixedDecimalIsLocaleIndependentAndMatchesPrintf() {
+        let cases: [(Double, Int, String)] = [
+            (59.94, 1, "59.9"), (59.96, 1, "60.0"), (0, 2, "0.00"), (1.5, 2, "1.50"),
+            (12_345.678, 2, "12345.68"), (-1.04, 1, "-1.0"), (3, 0, "3")
+        ]
+        for (value, places, expected) in cases {
+            XCTAssertEqual(value.fixed(places: places), expected, "\(value)")
+        }
+    }
+
     func testElapsedKeepsSignedSpanAndRejectsInvalidTimestamps() {
         XCTAssertNil(EvidenceBuilder.elapsedSeconds(from: "invalid", to: "2026-11-27 10:00:00,000"))
         XCTAssertNil(EvidenceBuilder.elapsedSeconds(from: "2026-11-27 10:00:00,000", to: "invalid"))

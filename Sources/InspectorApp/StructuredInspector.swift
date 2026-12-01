@@ -112,7 +112,8 @@ struct NativeOutline: NSViewRepresentable {
         preview.minWidth = 120
         outline.addTableColumn(field)
         outline.addTableColumn(preview)
-        outline.outlineTableColumn = field
+        // AppKit's unowned outlet points to a column already retained by the outline view.
+        unsafe outline.outlineTableColumn = field
         outline.columnAutoresizingStyle = .lastColumnOnlyAutoresizingStyle
         outline.rowHeight = 28
         outline.indentationPerLevel = 14
@@ -185,21 +186,7 @@ struct NativeOutline: NSViewRepresentable {
             let cell =
                 (outlineView.makeView(withIdentifier: column.identifier, owner: self) as? OutlineCell) ?? OutlineCell()
             cell.identifier = column.identifier
-            let text: NSTextField
-            if let existing = cell.textField {
-                text = existing
-            } else {
-                text = NSTextField(labelWithString: "")
-                text.translatesAutoresizingMaskIntoConstraints = false
-                text.lineBreakMode = .byTruncatingTail
-                cell.addSubview(text)
-                cell.textField = text
-                NSLayoutConstraint.activate([
-                    text.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 3),
-                    text.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -4),
-                    text.centerYAnchor.constraint(equalTo: cell.centerYAnchor)
-                ])
-            }
+            let text = cell.label
             text.stringValue = isField ? node.label + (node.isNewMessage ? "  • NEW" : "") : node.preview
             text.font =
                 isField
@@ -230,9 +217,30 @@ struct NativeOutline: NSViewRepresentable {
 
 /// Keep the NEW accent readable against native selected-row backgrounds in both appearances.
 @MainActor private final class OutlineCell: NSTableCellView {
+    let label = NSTextField(labelWithString: "")
     var normalColor: NSColor = .labelColor { didSet { updateColor() } }
     override var backgroundStyle: NSView.BackgroundStyle { didSet { updateColor() } }
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.lineBreakMode = .byTruncatingTail
+        addSubview(label)
+        // Keep AppKit's outlet connected. This cell owns the label for its entire lifetime.
+        unsafe textField = label
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 3),
+            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
+            label.centerYAnchor.constraint(equalTo: centerYAnchor)
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("OutlineCell is created programmatically")
+    }
+
     private func updateColor() {
-        textField?.textColor = backgroundStyle == .emphasized ? .alternateSelectedControlTextColor : normalColor
+        label.textColor = backgroundStyle == .emphasized ? .alternateSelectedControlTextColor : normalColor
     }
 }
